@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MEU DIA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;
+font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:20px}
+h1{color:#e8b83f;font-size:34px}
+.card{background:#202d40;padding:18px;
+border-radius:14px;margin:16px 0}
+h2{color:#e8b83f}
+input,button{padding:13px;border:0;
+border-radius:8px;font-size:16px}
+input{width:100%;margin:8px 0}
+button{background:#e8b83f;color:#101827;
+font-weight:bold;cursor:pointer}
+li{padding:12px;border-bottom:1px solid #465267}
+small{color:#b9c3d1}
+</style>
+</head>
+<body>
+<header>
+<h1>MEU DIA</h1>
+<p>ORGANIZAÇÃO E DISCIPLINA</p>
+<p>Força, disciplina e vitória!</p>
+</header>
+
+<div class="card">
+<h2>🌅 MOTIVAÇÃO DO DIA</h2>
+<p id="motivacao">A disciplina de hoje constrói a vitória de amanhã!</p>
+</div>
+
+<div class="card">
+<h2>📋 MINHAS TAREFAS</h2>
+<input id="tarefa" placeholder="Digite uma tarefa">
+<button onclick="adicionar()">Adicionar tarefa</button>
+<ul id="lista"></ul>
+</div>
+
+<div class="card">
+<h2>🎤 COMANDO DE VOZ</h2>
+<button onclick="falar()">Falar motivação</button>
+</div>
+
+<script>
+const frases=[
+"A disciplina de hoje constrói a vitória de amanhã!",
+"Tenha força para começar e disciplina para continuar!",
+"Não desista. Sua vitória está sendo construída!",
+"Deus fortalece quem segue com fé e determinação!",
+"Família é uma das maiores razões para vencer!",
+"Faça seu trabalho com foco e excelência!"
+];
+
+document.getElementById("motivacao").textContent=
+frases[new Date().getDate()%frases.length];
+
+let tarefas=JSON.parse(localStorage.getItem("tarefas")||"[]");
+
+function mostrar(){
+const lista=document.getElementById("lista");
+lista.innerHTML="";
+tarefas.forEach((t,i)=>{
+const li=document.createElement("li");
+li.textContent=(t.feita?"✅ ":"⬜ ")+t.nome+" ";
+const concluir=document.createElement("button");
+concluir.textContent=t.feita?"Reabrir":"Concluir";
+concluir.onclick=()=>{
+tarefas[i].feita=!tarefas[i].feita;
+salvar();
+};
+const excluir=document.createElement("button");
+excluir.textContent="Excluir";
+excluir.onclick=()=>{
+tarefas.splice(i,1);
+salvar();
+};
+li.append(concluir,excluir);
+lista.appendChild(li);
+});
+}
+
+function adicionar(){
+const campo=document.getElementById("tarefa");
+if(!campo.value.trim())return;
+tarefas.push({nome:campo.value.trim(),feita:false});
+campo.value="";
+salvar();
+}
+
+function salvar(){
+localStorage.setItem("tarefas",JSON.stringify(tarefas));
+mostrar();
+}
+
+function falar(){
+if("speechSynthesis" in window){
+const voz=new SpeechSynthesisUtterance(
+document.getElementById("motivacao").textContent);
+voz.lang="pt-BR";
+speechSynthesis.speak(voz);
+}
+}
+mostrar();
+</script>
+</body>
+</html>
